@@ -34,7 +34,7 @@ def add_contact(name, word_list):       #add names
 
 
 def search_by_lowercase(word, word_list):       #search name
-    
+    word_lower = word.lower()
     i = 0
     while i < len(word_list):
         if word_list[i].lower() == word_lower:
