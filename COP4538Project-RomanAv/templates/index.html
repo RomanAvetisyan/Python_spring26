@@ -8,32 +8,37 @@
 <body>
     <h1>Contact List</h1>
 
-    <h2>Add a New Contact</h2>
+    <h2>Manage Contacts</h2>
     <form method="POST">
         <div>
             <label for="contact-name">Name:</label>
-            <input type="text" id="contact-name" name="name" required>
+            <input type="text" id="contact-name" name="name" placeholder="Enter name">
         </div>
 
-        <button type="submit" name="action" value="add">Add Contact</button>
-    </form>
-
-    <h2>Search for a Contact</h2>
-    <form method="POST">
-        <div>
-            <label for="search-name">Name:</label>
-            <input type="text" id="search-name" name="search_name" required>
-        </div>
-
+        <button type="submit" name="action" value="add">Add</button>
+        <button type="submit" name="action" value="delete">Delete</button>
         <button type="submit" name="action" value="search">Search</button>
+        <button type="submit" name="action" value="undo">Undo</button>
+        <button type="submit" name="action" value="redo">Redo</button>
     </form>
 
     <h2>Messages</h2>
     <div id="message-section">
         {% if message %}
             <p>{{ message }}</p>
+        {% endif %}
+    </div>
+
+    <h2>Current Contacts</h2>
+    <div id="contacts-section">
+        {% if contacts %}
+            <ul>
+                {% for c in contacts %}
+                    <li>{{ c }}</li>
+                {% endfor %}
+            </ul>
         {% else %}
-            <p>Messages will appear here.</p>
+            <p>No contacts yet.</p>
         {% endif %}
     </div>
 
