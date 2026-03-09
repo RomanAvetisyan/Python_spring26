@@ -47,6 +47,42 @@ class LinkedList:
             current = current.next
         return result
 
+
+def quicksort_list(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort_list(left) + middle + quicksort_list(right)
+
+
+def quicksort():
+    global contacts_ll
+    lst = contacts_ll.to_list()
+    sorted_lst = quicksort_list(lst)
+    contacts_ll.head = None
+    for name in sorted_lst:
+        contacts_ll.append(name)
+
+
+def find_contact_by_id(contact_id: int) -> str:
+    lst = contacts_ll.to_list()
+    sorted_lst = quicksort_list(lst)
+    low, high = 0, len(sorted_lst) - 1
+    target = contact_id
+    while low <= high:
+        mid = (low + high) // 2
+        position = mid + 1
+        if position == target:
+            return sorted_lst[mid]
+        elif position < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return "Invalid contact ID"
+
 contacts_ll = LinkedList()
 initial_contacts = ["Alice", "Bob", "Charlie", "David", "Emma", "Frank", "Grace", "Hannah", "Ivan", "Julia"]
 
@@ -70,7 +106,7 @@ def index():
         name = request.form.get("name", "").strip()
         
         if action == "add" and name:
-            undo_stack.append(("add", name))    # Push current state to undo stack
+            undo_stack.append(("add", name))
             redo_queue.clear()
             
             contacts_ll.append(name)
@@ -78,7 +114,7 @@ def index():
             message = f"Contact added: {name}"
         
         elif action == "delete" and name:
-            if name.lower() in search_dict:     # Check if contact exists
+            if name.lower() in search_dict:#Check if contact exists
                 original_name = search_dict[name.lower()]
                 undo_stack.append(("delete", original_name))
                 redo_queue.clear()
@@ -101,12 +137,12 @@ def index():
                 redo_queue.append((prev_action, prev_name))
                 
                 if prev_action == "add":
-                    # Undo an add: remove the contact
+                    #Undo an add: remove the contact
                     contacts_ll.remove(prev_name)
                     del search_dict[prev_name.lower()]
                     message = f"Undone: Removed {prev_name}"
                 elif prev_action == "delete":
-                    # Undo a delete: add the contact back
+                    #Undo a delete: add the contact back
                     contacts_ll.append(prev_name)
                     search_dict[prev_name.lower()] = prev_name
                     message = f"Undone: Added back {prev_name}"
@@ -119,18 +155,31 @@ def index():
                 undo_stack.append((prev_action, prev_name))
                 
                 if prev_action == "add":
-                    contacts_ll.append(prev_name)   # Redo an add
+                    contacts_ll.append(prev_name)#  Redo an add
                     search_dict[prev_name.lower()] = prev_name
                     message = f"Redone: Added {prev_name}"
                 elif prev_action == "delete":
-                    contacts_ll.remove(prev_name)   # Redo a delete
+                    contacts_ll.remove(prev_name)# Redo a delete
                     del search_dict[prev_name.lower()]
                     message = f"Redone: Deleted {prev_name}"
             else:
                 message = "Nothing to redo."
+        
+        elif action == "sort":
+            #perform quicksort on linked list
+            quicksort()
+            message = "Contacts sorted A–Z"
+        
+        elif action == "find_by_id":
+            contact_id_str = request.form.get("contact_id", "").strip()
+            if contact_id_str.isdigit():
+                cid = int(contact_id_str)
+                message = find_contact_by_id(cid)
+            else:
+                message = "Invalid contact ID"
     
    
-    current_contacts = contacts_ll.to_list()    # Get current contacts as a list
+    current_contacts = contacts_ll.to_list()#Get current contacts as a list
     
     return render_template("index.html", message=message, contacts=current_contacts)
 
