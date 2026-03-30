@@ -1,10 +1,13 @@
-<!-- This is all AI i have no idea about flask, just for information -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact List</title>
+    <style>
+        .vip { background-color: #ffeb3b; }
+        .category { margin-left: 20px; }
+    </style>
 </head>
 <body>
     <h1>Contact List</h1>
@@ -13,7 +16,24 @@
     <form method="POST">
         <div>
             <label for="contact-name">Name:</label>
-            <input type="text" id="contact-name" name="name" placeholder="Enter name">
+            <input type="text" id="contact-name" name="name" placeholder="Enter name" required>
+        </div>
+        <div>
+            <label for="category">Category:</label>
+            <select name="category" id="category">
+                {% for cat in available_categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="custom_category" placeholder="Or enter custom: e.g., Work > Engineering">
+        </div>
+        <div>
+            <label for="is_vip">VIP Contact:</label>
+            <input type="checkbox" id="is_vip" name="is_vip">
+        </div>
+        <div id="priority_div" style="display:none;">
+            <label for="priority">Priority (1=highest):</label>
+            <input type="number" id="priority" name="priority" min="1" max="10" value="1">
         </div>
 
         <button type="submit" name="action" value="add">Add</button>
@@ -27,6 +47,12 @@
         <button type="submit" name="action" value="find_by_id">Find by ID</button>
     </form>
 
+    <script>
+        document.getElementById('is_vip').addEventListener('change', function() {
+            document.getElementById('priority_div').style.display = this.checked ? 'block' : 'none';
+        });
+    </script>
+
     <h2>Messages</h2>
     <div id="message-section">
         {% if message %}
@@ -34,12 +60,37 @@
         {% endif %}
     </div>
 
-    <h2>Current Contacts</h2>
+    <h2>VIP Contacts</h2>
+    <div id="vip-section">
+        {% if vip_contacts %}
+            <ul>
+                {% for c in vip_contacts %}
+                    <li class="vip">{{ c.name }} (Priority: {{ c.priority }}, Category: {{ c.get_category_string() }})</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No VIP contacts.</p>
+        {% endif %}
+    </div>
+
+    <h2>Contacts by Category</h2>
+    <div id="category-section">
+        {% for cat, contacts in category_contacts.items() %}
+            <h3>{{ cat }}</h3>
+            <ul class="category">
+                {% for c in contacts %}
+                    <li>{{ c.name }}{% if c.is_vip %} (VIP){% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% endfor %}
+    </div>
+
+    <h2>All Contacts</h2>
     <div id="contacts-section">
         {% if contacts %}
             <ul>
                 {% for c in contacts %}
-                    <li>{{ c }}</li>
+                    <li>{{ c.name }} - {{ c.get_category_string() }}{% if c.is_vip %} (VIP){% endif %}</li>
                 {% endfor %}
             </ul>
         {% else %}

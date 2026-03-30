@@ -1,3 +1,5 @@
+#run serparatly for test purposes, HW3 part 3
+
 import random
 import string
 import time
@@ -65,7 +67,7 @@ def binary_search_list(sorted_list, target: str) -> bool:
     return False
 
 
-def make_random_name(length=8):
+def make_random_name(length=8): # AI done
     return ''.join(random.choice(string.ascii_letters) for _ in range(length))
 
 
@@ -75,20 +77,19 @@ def main():
     for _ in range(10000):
         ll.append(make_random_name())
 
-    # pick a target near end (last element)
+    # pick a target near end
     all_names = ll.to_list()
     target = all_names[-1]
 
-    # prepare sorted list once for binary search timing
     sorted_list = quicksort_list(all_names)
 
-    # linear search timing
+    # linear search time
     lin_total = 0.0
     for _ in range(1000):
         start = time.perf_counter()
         linear_search(ll, target)
         lin_total += time.perf_counter() - start
-    lin_avg = (lin_total / 1000) * 1e6  # microseconds
+    lin_avg = (lin_total / 1000) * 1e6  # microseconds added with AI
 
     # binary search timing
     bin_total = 0.0
@@ -96,7 +97,7 @@ def main():
         start = time.perf_counter()
         binary_search_list(sorted_list, target)
         bin_total += time.perf_counter() - start
-    bin_avg = (bin_total / 1000) * 1e6  # microseconds
+    bin_avg = (bin_total / 1000) * 1e6  # microseconds added with AI
 
     speedup = lin_avg / bin_avg if bin_avg > 0 else float('inf')
 
