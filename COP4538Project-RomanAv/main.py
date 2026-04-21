@@ -8,10 +8,9 @@ app = Flask(__name__, template_folder='templates')
 class Contact:
     def __init__(self, name, category_path, is_vip=False, priority=10):
         self.name = name
-        self.category_path = category_path  # list of strings, e.g., ["Work", "Engineering"]
+        self.category_path = category_path
         self.is_vip = is_vip
-        self.priority = priority  # 1 = highest priority
-
+        self.priority = priority
     def get_category_string(self):
         return " > ".join(self.category_path)
 
@@ -21,7 +20,7 @@ class Contact:
 
 class Node:
     def __init__(self, data):
-        self.data = data  # Contact object
+        self.data = data
         self.next = None
 
 class LinkedList:
@@ -63,17 +62,16 @@ class LinkedList:
         return result
 
 
-# Category Tree Node
 class TreeNode:
     def __init__(self, name):
         self.name = name
-        self.children = {}  # dict of name -> TreeNode
-        self.contacts = []  # list of Contact objects
+        self.children = {}
+        self.contacts = []
 
 # Category Tree
 class CategoryTree:
     def __init__(self):
-        self.root = TreeNode("Root")  # root node
+        self.root = TreeNode("Root")
     
     def add_contact(self, contact):
         current = self.root
@@ -104,7 +102,6 @@ class CategoryTree:
         return contacts
     
     def get_contacts_by_category(self):
-        # Return a dict of category_path -> list of contacts
         result = {}
         def traverse(node, path):
             if node.contacts:
@@ -115,10 +112,9 @@ class CategoryTree:
         return result
 
 
-# BST Node
 class BSTNode:
     def __init__(self, key):
-        self.key = key  # category path string, e.g., "Work > Engineering"
+        self.key = key 
         self.left = None
         self.right = None
 
@@ -144,7 +140,7 @@ class BST:
                 self._insert(node.right, key)
             else:
                 node.right = BSTNode(key)
-        # ignore duplicates
+        # ignore dups
     
     def search(self, key):
         return self._search(self.root, key)
@@ -197,8 +193,8 @@ def find_contact_by_id(contact_id: int) -> str:
 contacts_ll = LinkedList()
 category_tree = CategoryTree()
 category_bst = BST()
-vip_heap = []  # min-heap: (priority, name)
-search_dict = {}  # name.lower() -> Contact
+vip_heap = []  
+search_dict = {}
 undo_stack = []
 redo_queue = deque()
 
@@ -210,7 +206,6 @@ default_categories = [
     ["Personal", "Friends"]
 ]
 
-# Add default categories to BST
 for cat in default_categories:
     cat_str = " > ".join(cat)
     category_bst.insert(cat_str)
@@ -233,6 +228,121 @@ for contact in initial_contacts:
     category_tree.add_contact(contact)
     search_dict[contact.name.lower()] = contact
 
+
+graph_unweighted = {
+    "A": ["B", "D", "L"],
+    "B": ["A", "C", "L"],
+    "C": ["B", "E", "F", "D"],
+    "D": ["A", "C", "I"],
+    "E": ["L", "C", "F", "M"],
+    "F": ["C", "E", "G", "M"],
+    "G": ["F", "K", "N"],
+    "H": ["I", "J", "G"],
+    "I": ["D", "H"],
+    "J": ["H", "K"],
+    "K": ["G", "J"],
+    "L": ["A", "B", "E", "M"],
+    "M": ["L", "E", "F", "N"],
+    "N": ["M", "G"],
+}
+
+graph_weighted = {
+    "A": [("B", 15), ("D", 12), ("L", 10)],
+    "B": [("A", 15), ("C",  1), ("L",  8)],
+    "C": [("B",  1), ("D", 10), ("E", 17), ("F", 25)],
+    "D": [("A", 12), ("C", 10), ("I", 22)],
+    "E": [("C", 17), ("F", 30), ("L", 18), ("M", 18)],
+    "F": [("C", 25), ("E", 30), ("G", 13), ("M", 35)],
+    "G": [("F", 13), ("H", 40), ("K", 15), ("N",  5)],
+    "H": [("G", 40), ("I", 12), ("J", 23)],
+    "I": [("D", 22), ("H", 12)],
+    "J": [("H", 23), ("K", 14)],
+    "K": [("G", 15), ("J", 14)],
+    "L": [("A", 10), ("B",  8), ("E", 18), ("M", 18)],
+    "M": [("E", 18), ("F", 35), ("L", 18), ("N",  9)],
+    "N": [("G",  5), ("M",  9)],
+}
+
+def bfs_shortest_path(graph, start, end):
+    """
+    Implements BFS to find the shortest path from start to end in an unweighted graph.
+    Returns a string with the output.
+    """
+    output = []
+    if start not in graph or end not in graph:
+        output.append(f"Start node {start} or end node {end} not in graph.")
+        return "\n".join(output)
+
+    queue = deque([(start, [start])])
+    visited = set([start])
+
+    while queue:
+        current, path = queue.popleft()
+
+        new_discovered = []
+        for neighbor in graph[current]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                new_path = path + [neighbor]
+                queue.append((neighbor, new_path))
+                new_discovered.append(neighbor)
+
+        if new_discovered:
+            output.append(f"Step from {current}: Newly discovered nodes: {new_discovered}")
+
+        if current == end:
+            output.append(f"\nFinal shortest path from {start} to {end}: {' -> '.join(path)}")
+            return "\n".join(output)
+
+    output.append(f"No path found from {start} to {end}")
+    return "\n".join(output)
+
+def dijkstra_cheapest_path(graph, start, end):
+    """
+    Implements Dijkstra's algorithm to find the cheapest path from start to end in a weighted graph.
+    Returns a string with the output.
+    """
+    output = []
+    if start not in graph or end not in graph:
+        output.append(f"Start node {start} or end node {end} not in graph.")
+        return "\n".join(output), float('inf')
+
+    pq = [(0, start, [start])]
+    visited = set()
+    costs = {node: float('inf') for node in graph}
+    costs[start] = 0
+
+    while pq:
+        cost, current, path = heapq.heappop(pq)
+
+        if current in visited:
+            continue
+        visited.add(current)
+
+        output.append(f"Selecting node {current} with cost {cost}")
+
+        if current == end:
+            output.append(f"\nFinal cheapest path from {start} to {end}: {' -> '.join(path)}")
+            output.append(f"Total cost: {cost}")
+            return "\n".join(output)
+
+        for neighbor, weight in graph[current]:
+            if neighbor not in visited:
+                new_cost = cost + weight
+                if new_cost < costs[neighbor]:
+                    costs[neighbor] = new_cost
+                    new_path = path + [neighbor]
+                    heapq.heappush(pq, (new_cost, neighbor, new_path))
+
+    output.append(f"No path found from {start} to {end}")
+    return "\n".join(output)
+
+@app.route("/homework")
+def homework():
+    bfs_output = bfs_shortest_path(graph_unweighted, 'A', 'K')
+    dijkstra_output = dijkstra_cheapest_path(graph_weighted, 'A', 'K')
+    return render_template('homework.html', bfs_output=bfs_output, dijkstra_output=dijkstra_output)
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     global search_dict, undo_stack, redo_queue, category_tree, category_bst, vip_heap
@@ -251,7 +361,7 @@ def index():
             
             contact = Contact(name, category_path, is_vip, priority)
             
-            # Check if already exists
+            # Check if exist
             if name.lower() in search_dict:
                 message = "Contact already exists."
             else:
@@ -276,7 +386,6 @@ def index():
                 category_tree.remove_contact(contact)
                 del search_dict[name.lower()]
                 if contact.is_vip:
-                    # Remove from heap - heapq doesn't have easy remove, so rebuild
                     vip_heap = [(p, n) for p, n in vip_heap if n != name]
                     heapq.heapify(vip_heap)
                 message = f"Contact deleted: {name}"
